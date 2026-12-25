@@ -34,6 +34,8 @@ jobs:
           : "${ECR_REGISTRY:?ECR_REGISTRY is missing}"
           : "${ECR_REPOSITORY:?ECR_REPOSITORY is missing}"
           : "${IMAGE_TAG:?IMAGE_TAG is missing}"
+          ECR_REPOSITORY="${ECR_REPOSITORY//$'\r'/}"
+          ECR_REPOSITORY="${ECR_REPOSITORY//$'\n'/}"
           IMAGE_URI="${ECR_REGISTRY}/${ECR_REPOSITORY}:${IMAGE_TAG}"
 
           echo "Building image: ${IMAGE_URI}"
@@ -63,7 +65,10 @@ jobs:
           ECR_REPOSITORY: ${{ secrets.ECR_REPO }}
           IMAGE_TAG: latest
         run: |
-          docker pull $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
+          ECR_REPOSITORY="${ECR_REPOSITORY//$'\r'/}"
+          ECR_REPOSITORY="${ECR_REPOSITORY//$'\n'/}"
+          IMAGE_URI="${ECR_REGISTRY}/${ECR_REPOSITORY}:${IMAGE_TAG}"
+          docker pull "${IMAGE_URI}"
 
       - name: Stop and remove old container
         run: |
@@ -76,6 +81,9 @@ jobs:
           ECR_REPOSITORY: ${{ secrets.ECR_REPO }}
           IMAGE_TAG: latest
         run: |
+          ECR_REPOSITORY="${ECR_REPOSITORY//$'\r'/}"
+          ECR_REPOSITORY="${ECR_REPOSITORY//$'\n'/}"
+          IMAGE_URI="${ECR_REGISTRY}/${ECR_REPOSITORY}:${IMAGE_TAG}"
           docker run -d \
             --name agentic-chatbot \
             --restart always \
@@ -87,7 +95,7 @@ jobs:
             -e LANGSMITH_ENDPOINT="${{ secrets.LANGSMITH_ENDPOINT }}" \
             -e LANGSMITH_API_KEY="${{ secrets.LANGSMITH_API_KEY }}" \
             -e LANGSMITH_PROJECT="${{ secrets.LANGSMITH_PROJECT }}" \
-            $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
+            "${IMAGE_URI}"
 
       - name: Clean unused Docker images
         run: |
