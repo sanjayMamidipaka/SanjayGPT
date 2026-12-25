@@ -30,12 +30,16 @@ jobs:
           ECR_REPOSITORY: ${{ secrets.ECR_REPO }}
           IMAGE_TAG: latest
         run: |
-          IMAGE_URI=$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
+          set -euo pipefail
+          : "${ECR_REGISTRY:?ECR_REGISTRY is missing}"
+          : "${ECR_REPOSITORY:?ECR_REPOSITORY is missing}"
+          : "${IMAGE_TAG:?IMAGE_TAG is missing}"
+          IMAGE_URI="${ECR_REGISTRY}/${ECR_REPOSITORY}:${IMAGE_TAG}"
 
-          echo "Building image: $IMAGE_URI"
+          echo "Building image: ${IMAGE_URI}"
 
-          docker build -t $IMAGE_URI .
-          docker push $IMAGE_URI
+          docker build -t "${IMAGE_URI}" "${GITHUB_WORKSPACE}"
+          docker push "${IMAGE_URI}"
 
   Continuous-Deployment:
     needs: Continuous-Integration
