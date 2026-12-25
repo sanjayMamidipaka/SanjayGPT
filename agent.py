@@ -19,7 +19,7 @@ os.environ['REQUESTS_CA_BUNDLE'] = certifi.where()
 
 Path('data').mkdir(exist_ok=True)
 
-DEFAULT_MODEL = os.getenv('OPENAIA_MODEL', 'gpt-6.3-astra')
+DEFAULT_MODEL = os.getenv('OPENAI_MODEL', 'gpt-6.3-astra')
 
 ALLOWED_MODELS = {
     'gpt-6.3-astra',
